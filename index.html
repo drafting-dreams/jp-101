@@ -1,0 +1,1294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Japanese 101 — A Quick Intro</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&family=Noto+Serif+JP:wght@500;700&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg:#FAF6E9;          /* page background — light warm yellow */
+    --panel:#F2ECD8;       /* side panels */
+    --slide:#FFFDF7;       /* slide surface */
+    --ink:#33302A;         /* primary text */
+    --ink-2:#7C7464;       /* secondary text */
+    --ink-3:#A89F8A;       /* faint */
+    --accent:#C8473F;      /* vermillion (朱) */
+    --accent-soft:#F4DAD5;
+    --gold:#B8902E;        /* ochre / gold */
+    --gold-soft:#F3E7C4;
+    --teal:#2E7D8A;        /* katakana accent */
+    --teal-soft:#D8EAEC;
+    --green:#5E7A4E;
+    --green-soft:#E7EEDF;
+    --line:#E7DEC6;
+    --shadow:0 10px 40px rgba(120,100,40,.13);
+    --font:'Inter',system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+    --jp:'Noto Sans JP','Hiragino Kaku Gothic ProN','Yu Gothic',Meiryo,sans-serif;
+    --jp-serif:'Noto Serif JP','Hiragino Mincho ProN','Yu Mincho',serif;
+  }
+
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:var(--font);
+    color:var(--ink);
+    background:var(--bg);
+    overflow:hidden;
+  }
+
+  /* ============================= OVERVIEW ============================= */
+  #overview{
+    display:grid;
+    grid-template-columns:264px 1fr;
+    height:100vh;
+  }
+
+  /* ---- minimap ---- */
+  #minimap{
+    background:var(--panel);
+    border-right:1px solid var(--line);
+    overflow-y:auto;
+    padding:18px 16px 40px;
+  }
+  #minimap-title{
+    font-size:11px;letter-spacing:.16em;text-transform:uppercase;
+    color:var(--ink-3);font-weight:600;margin:4px 4px 16px;
+  }
+  .thumb{
+    position:relative;
+    width:100%;
+    margin-bottom:14px;
+    cursor:pointer;
+    border-radius:8px;
+    overflow:hidden;
+    border:2px solid transparent;
+    background:var(--slide);
+    box-shadow:0 2px 8px rgba(120,100,40,.10);
+    transition:border-color .15s, transform .15s;
+  }
+  .thumb:hover{transform:translateY(-1px)}
+  .thumb.active{border-color:var(--accent)}
+  .thumb .thumb-frame{position:relative;width:100%;overflow:hidden}
+  .thumb .slide{position:absolute;top:0;left:0;transform-origin:top left}
+  .thumb .num{
+    position:absolute;left:6px;bottom:6px;z-index:3;
+    font-size:10px;font-weight:700;color:#fff;
+    background:rgba(51,48,42,.62);
+    padding:1px 7px;border-radius:20px;
+  }
+  .thumb.active .num{background:var(--accent)}
+
+  /* ---- main panel ---- */
+  #main-panel{
+    display:flex;flex-direction:column;
+    height:100vh;overflow:hidden;
+    padding:20px 28px 22px;
+  }
+  #toolbar{
+    display:flex;align-items:center;gap:16px;
+    margin-bottom:14px;flex:0 0 auto;
+  }
+  #toolbar .brand{
+    font-family:var(--jp-serif);font-weight:700;font-size:18px;color:var(--ink);
+  }
+  #toolbar .brand span{color:var(--accent)}
+  #toolbar .spacer{flex:1}
+  #counter{
+    font-size:13px;color:var(--ink-2);font-variant-numeric:tabular-nums;
+    font-weight:500;
+  }
+  #hint{font-size:12px;color:var(--ink-3);margin-right:4px}
+  .btn{
+    font-family:var(--font);font-size:14px;font-weight:600;
+    color:#fff;background:var(--accent);
+    border:none;border-radius:999px;
+    padding:9px 20px;cursor:pointer;
+    display:inline-flex;align-items:center;gap:8px;
+    box-shadow:0 4px 14px rgba(200,71,63,.30);
+    transition:transform .12s, box-shadow .12s, background .12s;
+  }
+  .btn:hover{transform:translateY(-1px);box-shadow:0 6px 18px rgba(200,71,63,.38)}
+  .btn:active{transform:translateY(0)}
+  .btn svg{width:15px;height:15px}
+
+  #stage{
+    flex:1 1 auto;
+    display:flex;align-items:center;justify-content:center;
+    overflow:hidden;min-height:0;
+  }
+
+  /* ---- speaker notes ---- */
+  #notes-wrap{
+    flex:0 0 auto;
+    margin-top:16px;
+    background:var(--slide);
+    border:1px solid var(--line);
+    border-left:4px solid var(--gold);
+    border-radius:10px;
+    padding:13px 18px;
+    max-height:150px;overflow:auto;
+  }
+  #notes-label{
+    font-size:10px;letter-spacing:.16em;text-transform:uppercase;
+    color:var(--gold);font-weight:700;margin-bottom:5px;
+    display:flex;align-items:center;gap:6px;
+  }
+  #notes{font-size:14px;line-height:1.6;color:var(--ink-2)}
+
+  /* ---- shared scaled-slide holder ---- */
+  .holder{position:relative}
+  .holder .slide{position:absolute;top:0;left:0;transform-origin:top left}
+
+  /* ============================= PRESENT ============================= */
+  #presentation{
+    display:none;
+    position:fixed;inset:0;z-index:100;
+    background:#2b2722;
+    align-items:center;justify-content:center;
+  }
+  body.present #presentation{display:flex}
+  body.present #overview{visibility:hidden}
+  #present-stage{position:relative}
+  #present-chrome{
+    position:fixed;right:18px;bottom:14px;z-index:101;
+    display:flex;align-items:center;gap:14px;
+    color:rgba(255,255,255,.55);font-size:13px;font-weight:500;
+    font-variant-numeric:tabular-nums;
+  }
+  #present-chrome .esc{
+    border:1px solid rgba(255,255,255,.25);
+    border-radius:6px;padding:2px 8px;font-size:11px;
+  }
+
+  /* ============================= SLIDE ============================= */
+  .slide{
+    width:1280px;height:720px;
+    background:var(--slide);
+    color:var(--ink);
+    overflow:hidden;
+    position:relative;
+  }
+  .slide .notes{display:none}     /* notes never render inside the slide */
+
+  .slide-inner{
+    position:absolute;inset:0;
+    padding:64px 72px;
+    display:flex;flex-direction:column;
+  }
+  .slide.pad-tight .slide-inner{padding:44px 64px}
+
+  .eyebrow{
+    font-size:18px;font-weight:600;letter-spacing:.04em;
+    color:var(--accent);margin-bottom:10px;
+    display:flex;align-items:center;gap:10px;
+  }
+  .eyebrow .dot{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+  .slide-title{
+    font-family:var(--jp-serif);
+    font-size:48px;line-height:1.1;font-weight:700;
+    margin-bottom:6px;
+  }
+  .slide.pad-tight .slide-title{font-size:40px}
+  .slide-title .en{font-family:var(--font);color:var(--ink-2);font-weight:600;font-size:.62em;margin-left:14px}
+  .subtitle{font-size:22px;color:var(--ink-2);margin-top:4px}
+  .corner-jp{
+    position:absolute;right:54px;bottom:44px;
+    font-family:var(--jp-serif);font-size:120px;color:rgba(200,71,63,.07);
+    font-weight:700;pointer-events:none;line-height:1;
+  }
+
+  /* color tokens for the 3 scripts */
+  .c-hira{color:var(--accent)}
+  .c-kata{color:var(--teal)}
+  .c-kanji{color:var(--gold)}
+  .bg-hira{background:var(--accent-soft)}
+  .bg-kata{background:var(--teal-soft)}
+  .bg-kanji{background:var(--gold-soft)}
+
+  /* ---------- title slide ---------- */
+  .title-slide .slide-inner{justify-content:center;align-items:flex-start}
+  .sun{
+    width:108px;height:108px;border-radius:50%;
+    background:var(--accent);margin-bottom:30px;
+    box-shadow:0 0 0 14px rgba(200,71,63,.12);
+  }
+  .title-slide h1{
+    font-family:var(--jp-serif);font-size:84px;font-weight:700;line-height:1.04;
+  }
+  .title-slide .jp-big{font-family:var(--jp-serif);font-size:40px;color:var(--accent);margin:14px 0 8px}
+  .title-slide .lead{font-size:24px;color:var(--ink-2);margin-top:10px}
+
+  /* ---------- generic helpers ---------- */
+  .grow{flex:1;min-height:0;display:flex}
+  .center-v{display:flex;flex-direction:column;justify-content:center}
+  .row{display:flex;gap:26px}
+  .muted{color:var(--ink-2)}
+  .big-ex{font-family:var(--jp-serif);font-weight:700}
+
+  /* ---------- script cards (writing-system overview) ---------- */
+  .script-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:8px}
+  .scard{
+    border-radius:16px;padding:26px 24px;background:var(--slide);
+    border:1px solid var(--line);
+  }
+  .scard.hira{border-top:5px solid var(--accent)}
+  .scard.kata{border-top:5px solid var(--teal)}
+  .scard.kanji{border-top:5px solid var(--gold)}
+  .scard .glyph{font-family:var(--jp-serif);font-size:60px;font-weight:700;line-height:1}
+  .scard.hira .glyph{color:var(--accent)}
+  .scard.kata .glyph{color:var(--teal)}
+  .scard.kanji .glyph{color:var(--gold)}
+  .scard .nm{font-size:22px;font-weight:700;margin:12px 0 4px}
+  .scard .nm small{font-weight:500;color:var(--ink-2)}
+  .scard .role{font-size:17px;color:var(--ink-2);line-height:1.45}
+
+  .mixed{
+    margin-top:30px;text-align:center;
+    background:var(--panel);border-radius:14px;padding:22px;
+  }
+  .mixed .sent{font-family:var(--jp-serif);font-size:46px;font-weight:700;letter-spacing:.02em}
+  .mixed .gloss{font-size:18px;color:var(--ink-2);margin-top:10px}
+  .chip{display:inline-block;padding:0 .12em;border-radius:6px}
+
+  /* ---------- kana grid ---------- */
+  .kana-layout{flex:1;min-height:0;display:flex;gap:34px;margin-top:10px}
+  .kana-grid-wrap{flex:1.55;min-height:0;display:flex}
+  .kana-grid{
+    flex:1;
+    display:grid;
+    grid-template-columns:22px repeat(5,1fr);
+    grid-template-rows:0.5fr repeat(11,1fr);
+    gap:5px;
+    min-height:0;
+  }
+  .kana-grid .hcell{
+    display:flex;align-items:center;justify-content:center;
+    font-size:15px;font-weight:700;color:var(--ink-3);
+  }
+  .kana-grid .rlabel{
+    display:flex;align-items:center;justify-content:center;
+    font-size:13px;font-weight:700;color:var(--ink-3);
+  }
+  .kcell{
+    background:var(--panel);border-radius:7px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    padding:2px 0;min-height:0;overflow:hidden;
+  }
+  .kcell .k{font-family:var(--jp);font-size:24px;font-weight:500;line-height:1.05}
+  .kcell .rom{font-size:10px;color:var(--ink-2);margin-top:1px;letter-spacing:.02em}
+  .kcell.empty{background:transparent}
+  .kcell.vowel{background:var(--gold-soft)}
+  .kcell.vowel .k{color:var(--gold);font-weight:700}
+  .kcell.irregular{background:var(--accent-soft)}
+  .kcell.irregular .rom{color:var(--accent);font-weight:700}
+
+  .usage h3{font-size:20px;margin-bottom:14px;display:flex;align-items:center;gap:9px}
+  .usage h3 .bar{width:5px;height:20px;border-radius:3px}
+  .usage ul{list-style:none;display:flex;flex-direction:column;gap:13px}
+  .usage li{font-size:18px;line-height:1.4;color:var(--ink)}
+  .usage li b{font-weight:700}
+  .usage li .ex{display:block;font-family:var(--jp);color:var(--ink-2);font-size:16px;margin-top:2px}
+  .usage .everyday{
+    margin-top:20px;background:var(--panel);border-radius:12px;padding:16px 18px;
+  }
+  .usage .everyday .lab{font-size:12px;text-transform:uppercase;letter-spacing:.12em;color:var(--ink-3);font-weight:700;margin-bottom:8px}
+  .usage .everyday .word{font-family:var(--jp);font-size:26px;font-weight:500}
+  .usage .everyday .word small{font-size:15px;color:var(--ink-2);font-family:var(--font);margin-left:8px}
+
+  /* ---------- kanji slide ---------- */
+  .kanji-row{display:flex;gap:20px;margin:6px 0 4px}
+  .kanji-card{
+    flex:1;background:var(--panel);border-radius:14px;
+    padding:18px 10px;text-align:center;
+  }
+  .kanji-card .big{font-family:var(--jp-serif);font-size:64px;font-weight:700;color:var(--gold);line-height:1}
+  .kanji-card .mn{font-size:17px;color:var(--ink-2);margin-top:8px}
+  .kanji-notes{display:flex;gap:22px;margin-top:6px}
+  .kanji-notes .kn{flex:1;font-size:18px;line-height:1.5;color:var(--ink)}
+  .kanji-notes .kn b{color:var(--gold)}
+  .kanji-notes .kn .jp{font-family:var(--jp)}
+
+  /* ---------- on'yomi / kun'yomi ---------- */
+  .yomi-cards{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin:8px 0 6px}
+  .yomi-card{border-radius:12px;padding:15px 20px;border:1px solid var(--line)}
+  .yomi-card.kun{background:var(--green-soft);border-color:#CFDCC2}
+  .yomi-card.on{background:var(--teal-soft);border-color:#B9D8DC}
+  .yomi-card .t{font-family:var(--jp);font-size:21px;font-weight:700}
+  .yomi-card.kun .t{color:#3F5A30}
+  .yomi-card.on .t{color:var(--teal)}
+  .yomi-card .d{font-size:15px;color:var(--ink-2);margin-top:4px;line-height:1.45}
+  .yomi-card .d b{color:var(--ink)}
+  table.yomi{width:100%;border-collapse:separate;border-spacing:0 9px;margin-top:2px}
+  table.yomi th{font-size:14px;color:var(--ink-2);font-weight:700;padding:4px 18px;text-align:left}
+  table.yomi th.kun{color:#5E7A4E}
+  table.yomi th.on{color:var(--teal)}
+  table.yomi td{background:var(--panel);padding:13px 18px;font-size:22px;font-family:var(--jp);font-weight:500;vertical-align:middle}
+  table.yomi td:first-child{border-radius:10px 0 0 10px}
+  table.yomi td:last-child{border-radius:0 10px 10px 0}
+  table.yomi td.kanji-cell{font-family:var(--jp-serif);font-size:36px;font-weight:700;color:var(--gold);width:92px;text-align:center}
+  table.yomi td.meaning{font-family:var(--font);font-size:16px;color:var(--ink-2);width:150px}
+  table.yomi td.kun{background:var(--green-soft)}
+  table.yomi td.on{background:var(--teal-soft)}
+  table.yomi td .rom{font-family:var(--font);font-size:13px;color:var(--ink-3);margin-left:4px}
+  table.yomi td .cmp{font-family:var(--font);font-size:15px;color:var(--ink-2);margin-left:8px}
+  table.yomi td .cmp b{font-family:var(--jp);color:var(--ink);font-weight:500}
+  .yomi-rule{text-align:center;margin-top:14px;font-size:18px;color:var(--ink-2)}
+  .yomi-rule .c-kun{color:#5E7A4E}
+  .yomi-rule .c-on{color:var(--teal)}
+
+  /* ---------- vowels slide ---------- */
+  .vowel-strip{display:flex;gap:14px;margin-bottom:8px}
+  .vowel-strip .v{
+    flex:1;background:var(--gold-soft);border-radius:12px;
+    text-align:center;padding:11px 0;
+  }
+  .vowel-strip .v .ji{font-family:var(--jp);font-size:36px;font-weight:700;color:var(--gold);line-height:1}
+  .vowel-strip .v .sd{font-size:16px;color:var(--ink-2);margin-top:4px}
+  .vowel-strip .v .sd b{color:var(--ink);font-size:19px}
+
+  /* ---------- pitch slide ---------- */
+  .pitch-grid{display:grid;grid-template-columns:1fr 1fr;gap:26px;margin-top:6px}
+  .pitch-card{
+    background:var(--slide);border:1px solid var(--line);border-radius:16px;
+    padding:22px 26px;display:flex;align-items:center;gap:24px;
+  }
+  .pitch-card .meaning{flex:0 0 auto;text-align:center}
+  .pitch-card .meaning .kj{font-family:var(--jp-serif);font-size:50px;font-weight:700;line-height:1}
+  .pitch-card .meaning .en{font-size:17px;color:var(--ink-2);margin-top:6px}
+  .pitch-card.rain .kj,.pitch-card.chop .kj{color:var(--accent)}
+  .pitch-card.candy .kj,.pitch-card.bridge .kj{color:var(--teal)}
+  .pitch-card .viz{flex:1}
+  .pitch-card .kana-read{font-family:var(--jp);font-size:22px;text-align:center;margin-top:6px;color:var(--ink-2)}
+  .pattern-tag{font-size:14px;font-weight:700;letter-spacing:.08em;text-align:center;margin-top:2px}
+  .tag-hl{color:var(--accent)}
+  .tag-lh{color:var(--teal)}
+
+  /* ---------- SOV slide ---------- */
+  .sov-block{margin:10px 0}
+  .sov-lab{font-size:15px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);margin-bottom:10px}
+  .sov-line{display:flex;gap:16px;align-items:stretch}
+  .word{
+    flex:0 0 auto;border-radius:12px;padding:16px 24px;text-align:center;min-width:150px;
+    display:flex;flex-direction:column;justify-content:center;
+  }
+  .word .role{font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;opacity:.8;margin-bottom:6px}
+  .word .w{font-size:30px;font-weight:700}
+  .word .jp{font-family:var(--jp);font-size:30px;font-weight:500}
+  .word .rom{font-size:14px;margin-top:4px;opacity:.75}
+  .role-s{background:var(--gold-soft);color:#7a5e10}
+  .role-o{background:var(--teal-soft);color:#1d5a64}
+  .role-v{background:var(--accent-soft);color:#9b2f27}
+  .sov-arrow{display:flex;align-items:center;color:var(--ink-3);font-size:24px}
+  .sov-note{margin-top:22px;font-size:19px;color:var(--ink-2);text-align:center}
+  .sov-note b{color:var(--accent)}
+
+  /* ---------- politeness ---------- */
+  .pol-grid{display:grid;grid-template-columns:1fr 1fr;gap:26px;margin-top:6px}
+  .pol-card{border-radius:16px;padding:26px 28px;border:1px solid var(--line)}
+  .pol-card.casual{background:var(--gold-soft);border-color:#E7D38A}
+  .pol-card.polite{background:var(--teal-soft);border-color:#B9D8DC}
+  .pol-card .tag{font-size:14px;font-weight:700;letter-spacing:.1em;text-transform:uppercase}
+  .pol-card.casual .tag{color:var(--gold)}
+  .pol-card.polite .tag{color:var(--teal)}
+  .pol-card h3{font-size:26px;margin:6px 0 16px}
+  .pol-card .pair{font-family:var(--jp);font-size:30px;font-weight:500;margin-bottom:8px}
+  .pol-card .pair small{font-family:var(--font);font-size:16px;color:var(--ink-2);margin-left:10px}
+  .pol-card .who{margin-top:16px;font-size:17px;line-height:1.45;color:var(--ink)}
+  .pol-tip{margin-top:22px;text-align:center;font-size:19px;color:var(--ink-2)}
+  .pol-tip b{color:var(--accent)}
+
+  /* ---------- honorific table ---------- */
+  table.keigo{width:100%;border-collapse:separate;border-spacing:0 8px;margin-top:6px}
+  table.keigo th{
+    font-size:15px;letter-spacing:.04em;color:var(--ink-2);font-weight:700;
+    padding:6px 16px;text-align:left;
+  }
+  table.keigo th.resp{color:var(--teal)}
+  table.keigo th.hum{color:var(--accent)}
+  table.keigo td{background:var(--panel);padding:13px 16px;font-size:21px;font-family:var(--jp);font-weight:500}
+  table.keigo td:first-child{border-radius:10px 0 0 10px;font-family:var(--font);font-size:17px;color:var(--ink-2);font-weight:600}
+  table.keigo td:last-child{border-radius:0 10px 10px 0}
+  table.keigo td .rom{display:block;font-family:var(--font);font-size:13px;color:var(--ink-3);margin-top:2px}
+  table.keigo td.resp{background:var(--teal-soft)}
+  table.keigo td.hum{background:var(--accent-soft)}
+  .keigo-key{display:flex;gap:30px;justify-content:center;margin-top:16px;font-size:17px}
+  .keigo-key .k1 b{color:var(--teal)}
+  .keigo-key .k2 b{color:var(--accent)}
+  .keigo-ex{text-align:center;margin-top:12px;font-size:18px;color:var(--ink-2)}
+  .keigo-ex .jp{font-family:var(--jp);color:var(--ink);font-weight:500}
+
+  /* ---------- quiz ---------- */
+  .quiz-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:14px}
+  .quiz-card{
+    background:var(--slide);border:1px solid var(--line);border-radius:16px;
+    padding:24px 22px;cursor:pointer;position:relative;
+    box-shadow:0 4px 16px rgba(120,100,40,.07);
+    transition:transform .12s, box-shadow .12s;
+    display:flex;flex-direction:column;
+  }
+  .quiz-card:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(120,100,40,.13)}
+  .quiz-card .qn{
+    width:38px;height:38px;border-radius:50%;background:var(--accent);color:#fff;
+    display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px;margin-bottom:16px;
+  }
+  .quiz-card .q{font-size:20px;line-height:1.4;font-weight:600;flex:1}
+  .quiz-card .q .jp{font-family:var(--jp)}
+  .quiz-card .q-options{display:flex;flex-direction:column;gap:7px;margin-top:14px;font-family:var(--jp);font-size:19px;font-weight:500}
+  .quiz-card .q-options span{background:var(--panel);border-radius:8px;padding:7px 13px;color:var(--ink);transition:all .2s ease}
+  .quiz-card.revealed .q-options .correct{background:var(--green-soft);color:#3F5A30;font-weight:700;box-shadow:inset 0 0 0 2px #9DBE86}
+  .quiz-card.revealed .q-options .wrong{opacity:.4}
+  .quiz-card .reveal{font-size:12px;color:var(--ink-3);margin-top:16px;font-weight:600;letter-spacing:.04em}
+  .quiz-card .answer{
+    margin-top:14px;padding-top:14px;border-top:1px dashed var(--line);
+    font-size:18px;color:var(--green);font-weight:700;
+    display:none;
+  }
+  .quiz-card .answer .jp{font-family:var(--jp)}
+  .quiz-card.revealed .answer{display:block}
+  .quiz-card.revealed .reveal{display:none}
+
+  /* ---------- language tree ---------- */
+  .tree-wrap{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+  .tree{width:100%;height:100%}
+  .tree text{font-family:var(--font)}
+  .tree .jp{font-family:var(--jp)}
+  .tree .japonic{opacity:0;pointer-events:none;transition:opacity .45s ease}
+  .tree.revealed .japonic{opacity:1;pointer-events:auto}
+  .tree:not(.revealed){cursor:pointer}
+
+  /* scrollbars (overview only) */
+  #minimap::-webkit-scrollbar,#notes-wrap::-webkit-scrollbar{width:8px}
+  #minimap::-webkit-scrollbar-thumb,#notes-wrap::-webkit-scrollbar-thumb{background:#d9cfae;border-radius:8px}
+</style>
+</head>
+<body>
+
+<!-- ===================== OVERVIEW MODE ===================== -->
+<div id="overview">
+  <aside id="minimap">
+    <div id="minimap-title">Slides</div>
+    <!-- thumbnails injected here -->
+  </aside>
+
+  <section id="main-panel">
+    <header id="toolbar">
+      <div class="brand">日本語 <span>101</span></div>
+      <div class="spacer"></div>
+      <span id="hint">Scroll or ↑ ↓ to change slides</span>
+      <span id="counter">1 / 1</span>
+      <button class="btn" id="present-btn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 4 20 12 6 20 6 4" fill="currentColor" stroke="none"/></svg>
+        Present
+      </button>
+    </header>
+
+    <div id="stage"><!-- current slide injected here --></div>
+
+    <div id="notes-wrap">
+      <div id="notes-label">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
+        Speaker Notes
+      </div>
+      <div id="notes"></div>
+    </div>
+  </section>
+</div>
+
+<!-- ===================== PRESENTATION MODE ===================== -->
+<div id="presentation">
+  <div id="present-stage"></div>
+</div>
+<div id="present-chrome" style="display:none">
+  <span id="present-counter">1 / 1</span>
+  <span><span class="esc">Esc</span> to exit · click or → to advance</span>
+</div>
+
+<!-- ===================== DECK (source of truth) ===================== -->
+<div id="deck" style="display:none">
+
+  <!-- 1 — TITLE -->
+  <section class="slide title-slide">
+    <div class="slide-inner">
+      <div class="sun"></div>
+      <h1>Japanese&nbsp;101</h1>
+      <div class="jp-big">にほんご・はじめのいっぽ</div>
+      <p class="lead">A 25-minute crash course for absolute beginners</p>
+    </div>
+    <aside class="notes">Welcome! This is a whirlwind tour — no prior knowledge needed. By the end you'll recognize the three scripts, know the word order, and understand why politeness matters so much in Japanese. Let's go.</aside>
+  </section>
+
+  <!-- 2 — LANGUAGE FAMILY -->
+  <section class="slide pad-tight">
+    <div class="slide-inner">
+      <div class="eyebrow"><span class="dot"></span>1 · Where it sits</div>
+      <h2 class="slide-title">A language that stands almost alone</h2>
+      <p class="subtitle" style="margin:2px 0 2px;font-size:20px">Big families branch into many languages. So <b>where does Japanese fit?</b></p>
+      <div class="tree-wrap">
+        <svg class="tree" viewBox="0 0 1200 560" preserveAspectRatio="xMidYMid meet">
+          <!-- column headers -->
+          <text x="93"  y="9" text-anchor="middle" font-size="12" font-weight="700" fill="#A89F8A" letter-spacing="1">FAMILY</text>
+          <text x="388" y="9" text-anchor="middle" font-size="12" font-weight="700" fill="#A89F8A" letter-spacing="1">BRANCH</text>
+          <text x="512" y="9" font-size="12" font-weight="700" fill="#A89F8A" letter-spacing="1">LANGUAGES</text>
+
+          <!-- connectors family -> branch -->
+          <g stroke="#D8CDAE" stroke-width="2" fill="none">
+            <path d="M168,120 C235,120 235,32 300,32"/>
+            <path d="M168,120 C235,120 235,90 300,90"/>
+            <path d="M168,120 C235,120 235,148 300,148"/>
+            <path d="M168,120 C235,120 235,206 300,206"/>
+            <path d="M168,304 C235,304 235,276 300,276"/>
+            <path d="M168,304 C235,304 235,332 300,332"/>
+            <path d="M168,402 H300"/>
+          </g>
+          <!-- connectors branch -> language -->
+          <g stroke="#D8CDAE" stroke-width="2" fill="none">
+            <path d="M476,32 H508"/><path d="M476,90 H508"/><path d="M476,148 H508"/><path d="M476,206 H508"/>
+            <path d="M476,276 H508"/><path d="M476,332 H508"/><path d="M476,402 H508"/>
+          </g>
+
+          <!-- FAMILY boxes -->
+          <g font-weight="700" fill="#33302A">
+            <rect x="18" y="12" width="150" height="216" rx="12" fill="#F2ECD8"/>
+            <text x="93" y="116" text-anchor="middle" font-size="15">Indo-European</text>
+            <text x="93" y="135" text-anchor="middle" font-size="11" font-weight="500" fill="#7C7464">world's largest</text>
+
+            <rect x="18" y="256" width="150" height="96" rx="12" fill="#F2ECD8"/>
+            <text x="93" y="308" text-anchor="middle" font-size="15">Sino-Tibetan</text>
+
+            <rect x="18" y="382" width="150" height="40" rx="12" fill="#F2ECD8"/>
+            <text x="93" y="407" text-anchor="middle" font-size="15">Koreanic</text>
+          </g>
+
+          <!-- BRANCH boxes -->
+          <g fill="#33302A" font-weight="600">
+            <rect x="300" y="11"  width="176" height="42" rx="9" fill="#FFFDF7" stroke="#E7DEC6" stroke-width="1.5"/>
+            <text x="388" y="37"  text-anchor="middle" font-size="14">Germanic</text>
+            <rect x="300" y="69"  width="176" height="42" rx="9" fill="#FFFDF7" stroke="#E7DEC6" stroke-width="1.5"/>
+            <text x="388" y="95"  text-anchor="middle" font-size="14">Romance</text>
+            <rect x="300" y="127" width="176" height="42" rx="9" fill="#FFFDF7" stroke="#E7DEC6" stroke-width="1.5"/>
+            <text x="388" y="153" text-anchor="middle" font-size="14">Slavic</text>
+            <rect x="300" y="185" width="176" height="42" rx="9" fill="#FFFDF7" stroke="#E7DEC6" stroke-width="1.5"/>
+            <text x="388" y="211" text-anchor="middle" font-size="14">Indo-Iranian</text>
+            <rect x="300" y="255" width="176" height="42" rx="9" fill="#FFFDF7" stroke="#E7DEC6" stroke-width="1.5"/>
+            <text x="388" y="281" text-anchor="middle" font-size="14">Sinitic</text>
+            <rect x="300" y="311" width="176" height="42" rx="9" fill="#FFFDF7" stroke="#E7DEC6" stroke-width="1.5"/>
+            <text x="388" y="337" text-anchor="middle" font-size="14">Tibeto-Burman</text>
+            <rect x="300" y="381" width="176" height="42" rx="9" fill="#FFFDF7" stroke="#E7DEC6" stroke-width="1.5"/>
+            <text x="388" y="407" text-anchor="middle" font-size="14">Koreanic</text>
+          </g>
+
+          <!-- LANGUAGES -->
+          <g fill="#33302A">
+            <text x="512" y="37"  font-size="15">English · German · Dutch · Swedish</text>
+            <text x="512" y="95"  font-size="15">Spanish · French · Portuguese · Italian</text>
+            <text x="512" y="153" font-size="15">Russian · Polish · Ukrainian</text>
+            <text x="512" y="211" font-size="15">Hindi · Persian · Bengali · Urdu</text>
+            <text x="512" y="281" font-size="15">Mandarin <tspan class="jp">中文</tspan> · Cantonese · Hakka</text>
+            <text x="512" y="337" font-size="15">Burmese · Tibetan</text>
+            <text x="512" y="407" font-size="15">Korean <tspan class="jp">한국어</tspan></text>
+          </g>
+
+          <!-- Japonic: fully hidden until a click on the slide reveals it -->
+          <g class="japonic">
+            <rect x="8" y="437" width="1184" height="58" rx="14" fill="#C8473F" opacity="0.06"/>
+            <path d="M168,466 H300" stroke="#C8473F" stroke-width="2.4" fill="none"/>
+            <path d="M476,466 H508" stroke="#C8473F" stroke-width="2.4" fill="none"/>
+            <rect x="18" y="443" width="150" height="46" rx="12" fill="#F4DAD5" stroke="#C8473F" stroke-width="2.4"/>
+            <text x="93" y="463" text-anchor="middle" font-size="16" font-weight="700" fill="#C8473F">★ Japonic</text>
+            <text x="93" y="480" text-anchor="middle" font-size="10" font-weight="500" fill="#9B2F27">stands alone</text>
+            <rect x="300" y="445" width="176" height="42" rx="9" fill="#F4DAD5" stroke="#C8473F" stroke-width="1.6"/>
+            <text x="388" y="471" text-anchor="middle" font-size="14" font-weight="600" fill="#C8473F">Japanese</text>
+            <text x="512" y="471" font-size="16" font-weight="700" fill="#C8473F">Japanese <tspan class="jp">日本語</tspan><tspan font-size="13" font-weight="500" fill="#9B2F27">  ·  basically the whole family</tspan></text>
+          </g>
+        </svg>
+      </div>
+    </div>
+    <aside class="notes">Ask the room to guess first, then click to reveal. Big surprise — Japanese is NOT related to Chinese. It sits almost alone in its own "Japonic" family. It borrowed Chinese characters ~1,500 years ago, but that's cultural borrowing — like English using the Latin alphabet. Korean is similarly a family of its own.</aside>
+  </section>
+
+  <!-- 3 — WRITING SYSTEM OVERVIEW -->
+  <section class="slide">
+    <div class="slide-inner center-v">
+      <div class="eyebrow"><span class="dot"></span>2 · Writing System</div>
+      <h2 class="slide-title">Three scripts, one sentence</h2>
+      <div class="script-cards">
+        <div class="scard hira">
+          <div class="glyph">あ</div>
+          <div class="nm">Hiragana <small>ひらがな</small></div>
+          <div class="role">Grammar glue — particles &amp; word endings</div>
+        </div>
+        <div class="scard kata">
+          <div class="glyph">ア</div>
+          <div class="nm">Katakana <small>カタカナ</small></div>
+          <div class="role">Foreign &amp; loan words</div>
+        </div>
+        <div class="scard kanji">
+          <div class="glyph">漢</div>
+          <div class="nm">Kanji <small>かんじ</small></div>
+          <div class="role">Meaning — characters from China</div>
+        </div>
+      </div>
+      <div class="mixed">
+        <div class="sent">
+          <span class="chip c-kanji">私</span><span class="chip c-hira">は</span><span class="chip c-kata">コーヒー</span><span class="chip c-hira">を</span><span class="chip c-kanji">飲</span><span class="chip c-hira">む</span>
+        </div>
+        <div class="gloss">“I drink coffee” — <span class="c-kanji">kanji</span> + <span class="c-hira">hiragana</span> + <span class="c-kata">katakana</span>, all in one line</div>
+      </div>
+    </div>
+    <aside class="notes">Japanese mixes all three scripts in a single sentence. Hiragana is the grammatical glue, katakana marks foreign words, kanji carries meaning. This example "I drink coffee" uses all three at once — note コーヒー (coffee) is a loanword, so it's katakana. Don't panic: you learn to read the *role* of each script.</aside>
+  </section>
+
+  <!-- 4 — HIRAGANA -->
+  <section class="slide pad-tight">
+    <div class="slide-inner">
+      <div class="eyebrow"><span class="dot"></span>2.1 · Writing System</div>
+      <h2 class="slide-title c-hira">ひらがな <span class="en" style="color:var(--accent)">Hiragana — the 46 sounds</span></h2>
+      <div class="kana-layout">
+        <div class="kana-grid-wrap"><div class="kana-grid" data-grid="hira"></div></div>
+        <div class="usage" style="flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center">
+          <h3><span class="bar" style="background:var(--accent)"></span>Where you see it</h3>
+          <ul>
+            <li><b>Particles</b> — sentence glue<span class="ex">は · を · が · の</span></li>
+            <li><b>Word endings</b> on verbs &amp; adjectives<span class="ex">食べ<u>る</u> · 大き<u>い</u></span></li>
+            <li><b>Native words</b> with no kanji<span class="ex">ありがとう = thank you</span></li>
+          </ul>
+          <div class="everyday">
+            <div class="lab">Everyday</div>
+            <div class="word">すし <small>sushi</small></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <aside class="notes">46 basic sounds — every Japanese sound can be written with these. Rounded, curvy shapes. This is the first thing every learner memorizes. Used for grammar particles, the changing endings of verbs/adjectives, and native words. Point out the regular consonant × vowel grid: ka-ki-ku-ke-ko, and so on.</aside>
+  </section>
+
+  <!-- 5 — KATAKANA -->
+  <section class="slide pad-tight">
+    <div class="slide-inner">
+      <div class="eyebrow"><span class="dot"></span>2.2 · Writing System</div>
+      <h2 class="slide-title c-kata">カタカナ <span class="en" style="color:var(--teal)">Katakana — same sounds, angular</span></h2>
+      <div class="kana-layout">
+        <div class="kana-grid-wrap"><div class="kana-grid" data-grid="kata"></div></div>
+        <div class="usage" style="flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center">
+          <h3><span class="bar" style="background:var(--teal)"></span>Where you see it</h3>
+          <ul>
+            <li><b>Loan words</b> from other languages<span class="ex">コーヒー coffee · パン pão (Portuguese)</span></li>
+            <li><b>Foreign names</b><span class="ex">アメリカ America · トム Tom</span></li>
+            <li><b>Sound effects</b> &amp; emphasis<span class="ex">ワンワン = woof woof</span></li>
+          </ul>
+          <div class="everyday">
+            <div class="lab">Tourist tip</div>
+            <div class="word">テレビ <small>terebi = TV</small></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <aside class="notes">Same 46 sounds, but sharp, angular shapes. Katakana flags imported words and foreign names — coffee, America, the internet. Handy for tourists: you can often guess menu and product words. Most come from English, but not all — パン (bread) comes from Portuguese pão. ワンワン is a dog's bark — onomatopoeia uses katakana too.</aside>
+  </section>
+
+  <!-- 6 — KANJI -->
+  <section class="slide">
+    <div class="slide-inner center-v">
+      <div class="eyebrow"><span class="dot"></span>2.3 · Writing System</div>
+      <h2 class="slide-title c-kanji">漢字 <span class="en" style="color:var(--gold)">Kanji — characters that mean</span></h2>
+      <div class="kanji-row">
+        <div class="kanji-card"><div class="big">山</div><div class="mn">mountain</div></div>
+        <div class="kanji-card"><div class="big">川</div><div class="mn">river</div></div>
+        <div class="kanji-card"><div class="big">木</div><div class="mn">tree</div></div>
+        <div class="kanji-card"><div class="big">田</div><div class="mn">rice field</div></div>
+        <div class="kanji-card"><div class="big">日</div><div class="mn">sun / day</div></div>
+      </div>
+      <div class="kanji-notes">
+        <div class="kn">Many began as <b>pictures</b> of the thing — you can still see the mountain peaks and flowing water.</div>
+        <div class="kn">~<b>2,000</b> needed for daily reading. One kanji, often <b>several readings</b>: <span class="jp">日本 = ni-hon</span> (Japan).</div>
+      </div>
+    </div>
+    <aside class="notes">Kanji are characters borrowed from China; each carries meaning, not just sound. Many started as little pictures — mountain, river, tree, rice field. About 2,000 are needed for everyday literacy (learned through school). A catch for learners: one kanji can have several readings depending on the word. Kanji make text compact and fast to scan.</aside>
+  </section>
+
+  <!-- 7 — VOWELS & CONSONANTS -->
+  <section class="slide pad-tight">
+    <div class="slide-inner">
+      <div class="eyebrow"><span class="dot"></span>3.1 · Sounds</div>
+      <h2 class="slide-title">5 vowels, then it's just C + V</h2>
+      <div class="vowel-strip">
+        <div class="v"><div class="ji">あ</div><div class="sd">a · <b>“ah”</b></div></div>
+        <div class="v"><div class="ji">い</div><div class="sd">i · <b>“ee”</b></div></div>
+        <div class="v"><div class="ji">う</div><div class="sd">u · <b>“oo”</b></div></div>
+        <div class="v"><div class="ji">え</div><div class="sd">e · <b>“eh”</b></div></div>
+        <div class="v"><div class="ji">お</div><div class="sd">o · <b>“oh”</b></div></div>
+      </div>
+      <div class="kana-layout">
+        <div class="kana-grid-wrap"><div class="kana-grid" data-grid="hira-hi"></div></div>
+        <div class="usage" style="flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center">
+          <h3><span class="bar" style="background:var(--gold)"></span>Wonderfully regular</h3>
+          <ul>
+            <li>Every kana = <b>(consonant) + vowel</b><span class="ex">k+a = か · m+o = も</span></li>
+            <li><b>ん</b> is the only lone consonant</li>
+            <li>What you see is what you say — no silent letters</li>
+            <li>Watch 4 odd ones <span class="chip bg-hira" style="padding:0 6px">shi · chi · tsu · fu</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <aside class="notes">Only five vowels — a, i, u, e, o — always the same crisp sound. Almost every syllable is a consonant plus a vowel, so it's extremely regular: what you see is what you say, no silent letters. The yellow column shows the pure vowels; the pink cells are the four that break the pattern — shi (not si), chi, tsu, fu. ん is the only standalone consonant.</aside>
+  </section>
+
+  <!-- 8 — PITCH -->
+  <section class="slide">
+    <div class="slide-inner center-v">
+      <div class="eyebrow"><span class="dot"></span>3.2 · Sounds</div>
+      <h2 class="slide-title">Same sounds — pitch changes meaning</h2>
+      <p class="subtitle" style="margin-bottom:18px">Not stress (English) and not tones (Chinese) — a high/low <b>melody</b>.</p>
+      <div class="pitch-grid" data-pitch="1"></div>
+    </div>
+    <aside class="notes">Japanese uses pitch accent — a high/low melody — not English-style stress, and not Chinese contour tones. Same sounds, different melody, different word. "ame" high-low = rain; low-high = candy. "hashi" high-low = chopsticks; low-high = bridge. Context usually rescues you, but the pitch is real. (This is Tokyo standard; regions differ.)</aside>
+  </section>
+
+  <!-- 8.5 — ON'YOMI & KUN'YOMI (section 3.3) -->
+  <section class="slide pad-tight">
+    <div class="slide-inner center-v">
+      <div class="eyebrow"><span class="dot"></span>3.3 · Sounds</div>
+      <h2 class="slide-title">音読みと訓読み<span class="en">one kanji, two readings</span></h2>
+      <div class="yomi-cards">
+        <div class="yomi-card kun">
+          <div class="t">訓読み Kun’yomi — native</div>
+          <div class="d">The original Japanese reading. Used when the kanji stands <b>alone</b>.</div>
+        </div>
+        <div class="yomi-card on">
+          <div class="t">音読み On’yomi — from China</div>
+          <div class="d">The reading borrowed from Chinese. Used in <b>compounds</b> (kanji + kanji).</div>
+        </div>
+      </div>
+      <table class="yomi">
+        <thead>
+          <tr>
+            <th>Kanji</th><th>Meaning</th>
+            <th class="kun">訓 Kun · alone</th>
+            <th class="on">音 On · in a compound</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="kanji-cell">山</td>
+            <td class="meaning">mountain</td>
+            <td class="kun">やま <span class="rom">yama</span></td>
+            <td class="on">サン <span class="cmp">→ <b>富士山</b> Fuji-san</span></td>
+          </tr>
+          <tr>
+            <td class="kanji-cell">水</td>
+            <td class="meaning">water</td>
+            <td class="kun">みず <span class="rom">mizu</span></td>
+            <td class="on">スイ <span class="cmp">→ <b>水曜日</b> Wednesday</span></td>
+          </tr>
+          <tr>
+            <td class="kanji-cell">人</td>
+            <td class="meaning">person</td>
+            <td class="kun">ひと <span class="rom">hito</span></td>
+            <td class="on">ジン <span class="cmp">→ <b>日本人</b> a Japanese person</span></td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="yomi-rule">Rule of thumb: <b class="c-kun">alone → kun</b> (native) · <b class="c-on">in a compound → on</b> (from China)</p>
+    </div>
+    <aside class="notes">Most kanji carry two kinds of reading. Kun'yomi is the native Japanese word, used when the kanji stands alone — 山 = yama. On'yomi is the reading borrowed from Chinese, used when kanji team up into compounds — 富士山 = Fuji-san. Quick rule: kanji alone → kun, kanji glued together → on. (Notice dictionaries write kun in hiragana, on in katakana — like this table.)</aside>
+  </section>
+
+  <!-- 9 — SOV -->
+  <section class="slide">
+    <div class="slide-inner center-v">
+      <div class="eyebrow"><span class="dot"></span>4.1 · Grammar</div>
+      <h2 class="slide-title">The verb comes last</h2>
+      <div class="sov-block">
+        <div class="sov-lab">English · S → V → O</div>
+        <div class="sov-line">
+          <div class="word role-s"><span class="role">Subject</span><span class="w">I</span></div>
+          <div class="sov-arrow">→</div>
+          <div class="word role-v"><span class="role">Verb</span><span class="w">eat</span></div>
+          <div class="sov-arrow">→</div>
+          <div class="word role-o"><span class="role">Object</span><span class="w">sushi</span></div>
+        </div>
+      </div>
+      <div class="sov-block">
+        <div class="sov-lab">Japanese · S → O → V</div>
+        <div class="sov-line">
+          <div class="word role-s"><span class="role">Subject</span><span class="jp">私は</span><span class="rom">watashi wa</span></div>
+          <div class="sov-arrow">→</div>
+          <div class="word role-o"><span class="role">Object</span><span class="jp">寿司を</span><span class="rom">sushi o</span></div>
+          <div class="sov-arrow">→</div>
+          <div class="word role-v"><span class="role">Verb</span><span class="jp">食べる</span><span class="rom">taberu</span></div>
+        </div>
+      </div>
+      <p class="sov-note">Little tags <b>は</b> (topic) and <b>を</b> (object) mark each role — so word order is flexible, but the <b>verb always lands at the end</b>.</p>
+    </div>
+    <aside class="notes">The verb goes LAST. English: "I eat sushi." Japanese: "I sushi eat." Little particles — は marks the topic, を marks the object — tag the role of each word, so the order is actually flexible. But the verb stays at the very end. Practical tip: listen all the way to the end of a Japanese sentence, or you'll miss the action (and any negation!).</aside>
+  </section>
+
+  <!-- 10 — POLITENESS -->
+  <section class="slide">
+    <div class="slide-inner center-v">
+      <div class="eyebrow"><span class="dot"></span>4.2 · Grammar</div>
+      <h2 class="slide-title">Two gears: casual vs. polite</h2>
+      <div class="pol-grid">
+        <div class="pol-card casual">
+          <div class="tag">Casual · plain</div>
+          <h3>Inner circle</h3>
+          <div class="pair">行く <small>iku</small></div>
+          <div class="pair">食べる <small>taberu</small></div>
+          <div class="who">Friends, family, close peers, kids.</div>
+        </div>
+        <div class="pol-card polite">
+          <div class="tag">Polite · -masu / desu</div>
+          <h3>Everyone else</h3>
+          <div class="pair">行きます <small>ikimasu</small></div>
+          <div class="pair">食べます <small>tabemasu</small></div>
+          <div class="who">Strangers, work, customers, teachers, elders.</div>
+        </div>
+      </div>
+      <p class="pol-tip">Same meaning, different ending. <b>When unsure, stay polite</b> — too casual sounds rude.</p>
+    </div>
+    <aside class="notes">Two everyday "gears." Plain form with your inner circle — friends, family. Polite -masu/desu form with everyone else — strangers, work, teachers, elders. Same meaning, just a different ending on the verb. The safe default with someone new is polite: too casual sounds rude, while too polite only sounds a touch formal.</aside>
+  </section>
+
+  <!-- 11 — HONORIFICS -->
+  <section class="slide pad-tight">
+    <div class="slide-inner center-v">
+      <div class="eyebrow"><span class="dot"></span>4.3 · Grammar</div>
+      <h2 class="slide-title">Honorifics: the verb itself changes</h2>
+      <table class="keigo">
+        <thead>
+          <tr>
+            <th>Meaning</th>
+            <th>Plain</th>
+            <th class="resp">Respectful — <em>their</em> action</th>
+            <th class="hum">Humble — <em>my</em> action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>to do</td>
+            <td>する<span class="rom">suru</span></td>
+            <td class="resp">なさる<span class="rom">nasaru</span></td>
+            <td class="hum">いたす<span class="rom">itasu</span></td>
+          </tr>
+          <tr>
+            <td>to eat</td>
+            <td>食べる<span class="rom">taberu</span></td>
+            <td class="resp">召し上がる<span class="rom">meshiagaru</span></td>
+            <td class="hum">いただく<span class="rom">itadaku</span></td>
+          </tr>
+          <tr>
+            <td>to say</td>
+            <td>言う<span class="rom">iu</span></td>
+            <td class="resp">おっしゃる<span class="rom">ossharu</span></td>
+            <td class="hum">申す<span class="rom">mōsu</span></td>
+          </tr>
+          <tr>
+            <td>to go</td>
+            <td>行く<span class="rom">iku</span></td>
+            <td class="resp">いらっしゃる<span class="rom">irassharu</span></td>
+            <td class="hum">参る<span class="rom">mairu</span></td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="keigo-key">
+        <span class="k1"><b>Respectful</b> = lift up the other person</span>
+        <span class="k2"><b>Humble</b> = lower yourself</span>
+      </div>
+      <p class="keigo-ex">That's why before a meal everyone says <span class="jp">いただきます</span> — humbly, “I receive.”</p>
+    </div>
+    <aside class="notes">Beyond polite endings, there's keigo — and here the verb itself swaps out, based on WHO does the action. If the other person acts, you use the respectful verb to lift them up. If you act, you use the humble verb to lower yourself. "Eat": you 召し上がる vs. me いただく. This is exactly why we say いただきます before eating — literally a humble "I receive."</aside>
+  </section>
+
+  <!-- 12 — POP QUIZ -->
+  <section class="slide">
+    <div class="slide-inner center-v">
+      <div class="eyebrow"><span class="dot"></span>5 · Pop Quiz</div>
+      <h2 class="slide-title">Quick check — tap to reveal</h2>
+      <div class="quiz-grid">
+        <div class="quiz-card">
+          <div class="qn">1</div>
+          <div class="q">Which script writes loanwords like <span class="jp">coffee</span> and foreign names like <span class="jp">Tom</span>?</div>
+          <div class="reveal">▾ tap to reveal</div>
+          <div class="answer">Katakana <span class="jp">（カタカナ）</span></div>
+        </div>
+        <div class="quiz-card">
+          <div class="qn">2</div>
+          <div class="q">Put in Japanese order:<br/>“I&nbsp;·&nbsp;eat&nbsp;·&nbsp;sushi”</div>
+          <div class="reveal">▾ tap to reveal</div>
+          <div class="answer">I → sushi → eat<br/><span class="jp">私は寿司を食べる</span> (S-O-V)</div>
+        </div>
+        <div class="quiz-card">
+          <div class="qn">3</div>
+          <div class="q">Before you start a meal, what do you say?
+            <span class="q-options">
+              <span class="wrong">いただく</span>
+              <span class="correct">いただきます</span>
+              <span class="wrong">食べます</span>
+            </span>
+          </div>
+          <div class="reveal">▾ tap to reveal</div>
+          <div class="answer"><span class="jp">いただきます</span> — humbly “I receive”</div>
+        </div>
+      </div>
+    </div>
+    <aside class="notes">Let's check! Click each card to reveal the answer — pause and let people guess first. 1: Katakana. 2: Subject-Object-Verb — "I sushi eat." 3: いただきます — the set phrase before eating, a humble "I receive." (いただく is its plain dictionary form; 食べます just means "eat.") These hit writing, grammar, and the honorific system.</aside>
+  </section>
+
+  <!-- 13 — THANK YOU -->
+  <section class="slide title-slide">
+    <div class="slide-inner">
+      <div class="sun"></div>
+      <h1>ありがとう<br/>ございました</h1>
+      <p class="lead" style="margin-top:18px">Recognize the 3 scripts · verb goes last · stay polite.</p>
+    </div>
+    <div class="corner-jp">完</div>
+    <aside class="notes">That's the whirlwind tour! Three takeaways: recognize the three scripts, the verb goes last, and politeness is built into the grammar. Thank you — happy to take questions. ありがとうございました!</aside>
+  </section>
+
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var SLIDE_W = 1280, SLIDE_H = 720, THUMB_W = 232;
+
+  /* ---------- syllabary data ---------- */
+  var ROMA = [
+    {c:'',  r:['a','i','u','e','o']},
+    {c:'k', r:['ka','ki','ku','ke','ko']},
+    {c:'s', r:['sa','shi','su','se','so']},
+    {c:'t', r:['ta','chi','tsu','te','to']},
+    {c:'n', r:['na','ni','nu','ne','no']},
+    {c:'h', r:['ha','hi','fu','he','ho']},
+    {c:'m', r:['ma','mi','mu','me','mo']},
+    {c:'y', r:['ya','','yu','','yo']},
+    {c:'r', r:['ra','ri','ru','re','ro']},
+    {c:'w', r:['wa','','','','wo']},
+    {c:'n2',r:['n','','','','']}
+  ];
+  var HIRA = [
+    ['あ','い','う','え','お'],
+    ['か','き','く','け','こ'],
+    ['さ','し','す','せ','そ'],
+    ['た','ち','つ','て','と'],
+    ['な','に','ぬ','ね','の'],
+    ['は','ひ','ふ','へ','ほ'],
+    ['ま','み','む','め','も'],
+    ['や','','ゆ','','よ'],
+    ['ら','り','る','れ','ろ'],
+    ['わ','','','','を'],
+    ['ん','','','','']
+  ];
+  var KATA = [
+    ['ア','イ','ウ','エ','オ'],
+    ['カ','キ','ク','ケ','コ'],
+    ['サ','シ','ス','セ','ソ'],
+    ['タ','チ','ツ','テ','ト'],
+    ['ナ','ニ','ヌ','ネ','ノ'],
+    ['ハ','ヒ','フ','ヘ','ホ'],
+    ['マ','ミ','ム','メ','モ'],
+    ['ヤ','','ユ','','ヨ'],
+    ['ラ','リ','ル','レ','ロ'],
+    ['ワ','','','','ヲ'],
+    ['ン','','','','']
+  ];
+  var IRREGULAR = {shi:1, chi:1, tsu:1, fu:1};
+
+  function buildGrid(kana, opts){
+    opts = opts || {};
+    var vowels = ['a','i','u','e','o'];
+    var html = '<div class="hcell"></div>';
+    vowels.forEach(function(v){ html += '<div class="hcell">'+v+'</div>'; });
+    for(var row=0; row<kana.length; row++){
+      var label = ROMA[row].c === 'n2' ? '' : ROMA[row].c;
+      html += '<div class="rlabel">'+label+'</div>';
+      for(var col=0; col<5; col++){
+        var ch = kana[row][col];
+        var rom = ROMA[row].r[col];
+        if(!ch){ html += '<div class="kcell empty"></div>'; continue; }
+        var cls = 'kcell';
+        if(opts.highlight){
+          if(row === 0) cls += ' vowel';
+          else if(IRREGULAR[rom]) cls += ' irregular';
+        }
+        html += '<div class="'+cls+'"><span class="k">'+ch+'</span><span class="rom">'+rom+'</span></div>';
+      }
+    }
+    return html;
+  }
+
+  /* ---------- pitch SVG ---------- */
+  function pitchSVG(pattern){
+    // pattern: array of 'H'/'L', one per mora
+    var n = pattern.length, W = 230, H = 92, padX = 26, padTop = 18, padBot = 30;
+    var stepW = (W - padX*2) / (n - 1 || 1);
+    var yH = padTop, yL = H - padBot;
+    var pts = [];
+    for(var i=0;i<n;i++){
+      var x = padX + stepW*i;
+      var y = pattern[i] === 'H' ? yH : yL;
+      pts.push([x,y]);
+    }
+    var poly = pts.map(function(p){return p[0]+','+p[1];}).join(' ');
+    var dots = pts.map(function(p,i){
+      return '<circle cx="'+p[0]+'" cy="'+p[1]+'" r="6.5" fill="'+(pattern[i]==='H'?'#C8473F':'#2E7D8A')+'"/>';
+    }).join('');
+    return '<svg viewBox="0 0 '+W+' '+H+'" width="100%">'
+      + '<line x1="'+padX+'" y1="'+yH+'" x2="'+(W-padX)+'" y2="'+yH+'" stroke="#E7DEC6" stroke-width="1.5" stroke-dasharray="4 4"/>'
+      + '<line x1="'+padX+'" y1="'+yL+'" x2="'+(W-padX)+'" y2="'+yL+'" stroke="#E7DEC6" stroke-width="1.5" stroke-dasharray="4 4"/>'
+      + '<polyline points="'+poly+'" fill="none" stroke="#33302A" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>'
+      + dots + '</svg>';
+  }
+
+  function buildPitch(){
+    var data = [
+      {cls:'rain',  kj:'雨', en:'rain',       read:'あ め', pat:['H','L'], tag:'HIGH → low', tagCls:'tag-hl'},
+      {cls:'candy', kj:'飴', en:'candy',      read:'あ め', pat:['L','H'], tag:'low → HIGH', tagCls:'tag-lh'},
+      {cls:'chop',  kj:'箸', en:'chopsticks', read:'は し', pat:['H','L'], tag:'HIGH → low', tagCls:'tag-hl'},
+      {cls:'bridge',kj:'橋', en:'bridge',     read:'は し', pat:['L','H'], tag:'low → HIGH', tagCls:'tag-lh'}
+    ];
+    return data.map(function(d){
+      return '<div class="pitch-card '+d.cls+'">'
+        + '<div class="meaning"><div class="kj">'+d.kj+'</div><div class="en">'+d.en+'</div></div>'
+        + '<div class="viz">'+pitchSVG(d.pat)
+        + '<div class="kana-read">'+d.read+'</div>'
+        + '<div class="pattern-tag '+d.tagCls+'">'+d.tag+'</div></div>'
+        + '</div>';
+    }).join('');
+  }
+
+  /* ---------- inject generated content into the deck ---------- */
+  function buildDynamicContent(){
+    document.querySelectorAll('[data-grid]').forEach(function(el){
+      var kind = el.getAttribute('data-grid');
+      if(kind === 'hira') el.innerHTML = buildGrid(HIRA, {});
+      else if(kind === 'kata') el.innerHTML = buildGrid(KATA, {});
+      else if(kind === 'hira-hi') el.innerHTML = buildGrid(HIRA, {highlight:true});
+    });
+    document.querySelectorAll('[data-pitch]').forEach(function(el){
+      el.innerHTML = buildPitch();
+    });
+  }
+
+  /* ---------- state ---------- */
+  var deck = document.getElementById('deck');
+  var slides = [];           // canonical .slide elements
+  var current = 0;
+  var present = false;
+  var wheelLock = false;
+
+  var minimap   = document.getElementById('minimap');
+  var stage     = document.getElementById('stage');
+  var notesEl   = document.getElementById('notes');
+  var counter   = document.getElementById('counter');
+  var pStage    = document.getElementById('present-stage');
+  var pCounter  = document.getElementById('present-counter');
+  var pChrome   = document.getElementById('present-chrome');
+
+  /* ---------- scaled placement helper ---------- */
+  function placeScaled(container, slideEl, scale){
+    container.innerHTML = '';
+    var holder = document.createElement('div');
+    holder.className = 'holder';
+    holder.style.width  = (SLIDE_W * scale) + 'px';
+    holder.style.height = (SLIDE_H * scale) + 'px';
+    var clone = slideEl.cloneNode(true);
+    clone.style.transform = 'scale(' + scale + ')';
+    holder.appendChild(clone);
+    container.appendChild(holder);
+  }
+
+  /* ---------- minimap ---------- */
+  function buildMinimap(){
+    var scale = THUMB_W / SLIDE_W;
+    slides.forEach(function(slide, i){
+      var thumb = document.createElement('div');
+      thumb.className = 'thumb';
+      thumb.setAttribute('data-idx', i);
+
+      var frame = document.createElement('div');
+      frame.className = 'thumb-frame';
+      frame.style.height = (SLIDE_H * scale) + 'px';
+      var clone = slide.cloneNode(true);
+      clone.style.transform = 'scale(' + scale + ')';
+      frame.appendChild(clone);
+
+      var num = document.createElement('span');
+      num.className = 'num';
+      num.textContent = (i + 1);
+
+      thumb.appendChild(frame);
+      thumb.appendChild(num);
+      minimap.appendChild(thumb);
+    });
+  }
+
+  function updateActiveThumb(){
+    var thumbs = minimap.querySelectorAll('.thumb');
+    thumbs.forEach(function(t, i){
+      if(i === current){
+        t.classList.add('active');
+        var tTop = t.offsetTop, tBot = tTop + t.offsetHeight;
+        if(tTop < minimap.scrollTop || tBot > minimap.scrollTop + minimap.clientHeight){
+          minimap.scrollTo({ top: tTop - 40, behavior: 'smooth' });
+        }
+      } else {
+        t.classList.remove('active');
+      }
+    });
+  }
+
+  /* ---------- render current view ---------- */
+  function renderStage(){
+    var availW = stage.clientWidth;
+    var availH = stage.clientHeight;
+    if(availW <= 0 || availH <= 0) return;
+    var scale = Math.min(availW / SLIDE_W, availH / SLIDE_H);
+    placeScaled(stage, slides[current], scale);
+    var notes = slides[current].querySelector('.notes');
+    notesEl.innerHTML = notes ? notes.innerHTML : '';
+    counter.textContent = (current + 1) + ' / ' + slides.length;
+    updateActiveThumb();
+  }
+
+  function renderPresent(){
+    var scale = Math.min(window.innerWidth / SLIDE_W, window.innerHeight / SLIDE_H);
+    placeScaled(pStage, slides[current], scale);
+    pCounter.textContent = (current + 1) + ' / ' + slides.length;
+  }
+
+  function render(){
+    if(present) renderPresent(); else renderStage();
+  }
+
+  /* ---------- navigation ---------- */
+  function go(n){
+    n = Math.max(0, Math.min(slides.length - 1, n));
+    if(n === current && (stage.firstChild || pStage.firstChild)) {
+      // still refresh active thumb in case of first render
+    }
+    current = n;
+    render();
+    updateActiveThumb();
+  }
+  function next(){ go(current + 1); }
+  function prev(){ go(current - 1); }
+
+  /* ---------- presentation mode ---------- */
+  function enterPresent(){
+    present = true;
+    document.body.classList.add('present');
+    pChrome.style.display = 'flex';
+    renderPresent();
+    var el = document.documentElement;
+    if(el.requestFullscreen){ el.requestFullscreen().catch(function(){}); }
+  }
+  function exitPresent(){
+    present = false;
+    document.body.classList.remove('present');
+    pChrome.style.display = 'none';
+    pStage.innerHTML = '';
+    if(document.fullscreenElement && document.exitFullscreen){
+      document.exitFullscreen().catch(function(){});
+    }
+    renderStage();
+  }
+
+  /* ---------- events ---------- */
+  document.getElementById('present-btn').addEventListener('click', enterPresent);
+
+  // left-click anywhere advances while presenting;
+  // on the tree slide, the first click reveals Japanese instead of advancing
+  document.getElementById('presentation').addEventListener('click', function(e){
+    if(!present) return;
+    if(e.target.closest('.quiz-card')) return;   // quiz cards toggle their own answer
+    var svg = document.querySelector('#present-stage svg.tree');
+    if(svg && !svg.classList.contains('revealed')){
+      svg.classList.add('revealed');
+      return;
+    }
+    next();
+  });
+
+  // minimap click (delegation)
+  minimap.addEventListener('click', function(e){
+    var t = e.target.closest('.thumb');
+    if(!t) return;
+    go(parseInt(t.getAttribute('data-idx'), 10));
+  });
+
+  // reveal interactions (delegation — works on clones in both modes)
+  document.addEventListener('click', function(e){
+    var card = e.target.closest('.quiz-card');
+    if(card){ card.classList.toggle('revealed'); return; }
+    // overview: click anywhere on the tree slide to reveal where Japanese belongs
+    var stageEl = e.target.closest('#stage');
+    if(stageEl){
+      var svg = stageEl.querySelector('svg.tree');
+      if(svg) svg.classList.add('revealed');
+    }
+  });
+
+  // wheel = page flip in overview
+  document.getElementById('main-panel').addEventListener('wheel', function(e){
+    if(present) return;
+    // let the notes box scroll itself if it actually overflows
+    var nw = document.getElementById('notes-wrap');
+    if(nw.contains(e.target) && nw.scrollHeight > nw.clientHeight) return;
+    if(Math.abs(e.deltaY) < 4) return;
+    if(wheelLock) return;
+    wheelLock = true;
+    if(e.deltaY > 0) next(); else prev();
+    setTimeout(function(){ wheelLock = false; }, 620);
+  }, { passive: true });
+
+  // keyboard
+  document.addEventListener('keydown', function(e){
+    if(e.key === 'Escape'){ if(present) exitPresent(); return; }
+    if(e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ' || e.key === 'ArrowDown'){
+      e.preventDefault(); next();
+    } else if(e.key === 'ArrowLeft' || e.key === 'PageUp' || e.key === 'ArrowUp'){
+      e.preventDefault(); prev();
+    } else if(e.key === 'Home'){ e.preventDefault(); go(0); }
+    else if(e.key === 'End'){ e.preventDefault(); go(slides.length - 1); }
+    else if((e.key === 'p' || e.key === 'P') && !present){ enterPresent(); }
+  });
+
+  // sync if user leaves fullscreen via browser UI
+  document.addEventListener('fullscreenchange', function(){
+    if(!document.fullscreenElement && present) exitPresent();
+  });
+
+  // resize / re-fit
+  var rT;
+  window.addEventListener('resize', function(){
+    clearTimeout(rT);
+    rT = setTimeout(render, 120);
+  });
+
+  /* ---------- init ---------- */
+  function init(){
+    buildDynamicContent();
+    slides = Array.prototype.slice.call(deck.querySelectorAll('.slide'));
+    buildMinimap();
+    renderStage();
+    updateActiveThumb();
+  }
+
+  // wait for fonts so scaled layout is measured correctly
+  if(document.fonts && document.fonts.ready){
+    document.fonts.ready.then(init);
+    // safety: if fonts hang, init anyway
+    setTimeout(function(){ if(slides.length === 0) init(); }, 1200);
+  } else {
+    init();
+  }
+})();
+</script>
+</body>
+</html>
